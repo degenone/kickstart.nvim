@@ -20,6 +20,7 @@ M.specs = {
   github('saadparwaiz1/cmp_luasnip'),
   github('hrsh7th/cmp-nvim-lsp'),
   github('hrsh7th/cmp-path'),
+  github('olimorris/codecompanion.nvim', vim.version.range '^19.0.0'),
   github('stevearc/conform.nvim'),
   github('mfussenegger/nvim-dap'),
   github('rcarriga/nvim-dap-ui'),
@@ -54,6 +55,7 @@ M.specs = {
   github('folke/tokyonight.nvim'),
   github('nvim-treesitter/nvim-treesitter', 'main'),
   github('mbbill/undotree'),
+  github('Davidyz/VectorCode'),
   github('tpope/vim-sleuth'),
 }
 
@@ -133,6 +135,7 @@ end
 local plugin_modules = {
   'plugins.autopairs',
   'plugins.catppuccin',
+  'plugins.codecompanion',
   'plugins.colorscheme',
   'plugins.completion',
   'plugins.conform',
