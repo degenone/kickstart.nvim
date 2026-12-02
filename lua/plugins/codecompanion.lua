@@ -36,8 +36,29 @@ return {
             model = 'qwen3:14b',
           },
           tools = {
+            insert_edit_into_file = {
+              opts = {
+                require_approval_before = {
+                  buffer = true,
+                  file = true,
+                },
+              },
+            },
+            create_file = {
+              opts = {
+                require_approval_before = true,
+              },
+            },
             opts = {
-              default_tools = { 'grep_search', 'file_search', 'read_file', 'vectorcode_toolbox' },
+              default_tools = {
+                'grep_search',
+                'file_search',
+                'read_file',
+                'vectorcode_toolbox',
+                'get_diagnostics',
+                'get_changed_files',
+                'fetch_webpage',
+              },
             },
           },
         },
