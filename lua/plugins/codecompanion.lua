@@ -58,6 +58,7 @@ return {
                 'get_diagnostics',
                 'get_changed_files',
                 'fetch_webpage',
+                'web_search',
               },
             },
           },
