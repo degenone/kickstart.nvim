@@ -18,6 +18,21 @@ return {
     'Davidyz/VectorCode',
   },
   config = function()
+    local model_num_ctx = {
+      ['gemma4:26b'] = 24576,
+      ['qwen3:14b'] = 32768,
+      ['devstral:24b'] = 24576,
+    }
+
+    local function selected_model(adapter)
+      if type(adapter) ~= 'table' then return 'gemma4:26b' end
+      if type(adapter.model) == 'table' and adapter.model.name then return adapter.model.name end
+      if type(adapter.schema) == 'table' and type(adapter.schema.model) == 'table' then
+        return adapter.schema.model.default
+      end
+      return 'gemma4:26b'
+    end
+
     require('vectorcode').setup {
       async_backend = 'default',
     }
@@ -31,10 +46,7 @@ return {
       },
       interactions = {
         chat = {
-          adapter = {
-            name = 'ollama',
-            model = 'qwen3:14b',
-          },
+          adapter = 'local',
           tools = {
             insert_edit_into_file = {
               opts = {
@@ -64,20 +76,23 @@ return {
           },
         },
         inline = {
-          adapter = {
-            name = 'ollama',
-            model = 'qwen3:14b',
-          },
+          adapter = 'local',
         },
       },
       adapters = {
         http = {
-          ollama = function()
+          ['local'] = function()
             return require('codecompanion.adapters').extend('ollama', {
+              name = 'local',
+              formatted_name = 'Local',
               schema = {
+                model = {
+                  default = 'gemma4:26b',
+                },
                 num_ctx = {
-                  -- Lower to ~24576 if switching to larger models like gemma4:26b or devstral:24b on 24 GB RAM.
-                  default = 32768,
+                  default = function(self)
+                    return model_num_ctx[selected_model(self)] or 24576
+                  end,
                 },
               },
             })
