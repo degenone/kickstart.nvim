@@ -1,16 +1,12 @@
 -- Custom plugins that live outside this repository are optional. Set
--- NVIM_CODE_ASSISTANT_DIR to override the platform-specific checkout path.
+-- NVIM_CODE_ASSISTANT_DIR to enable the local code_assistant plugin (which
+-- also disables codecompanion.nvim for that session).
 local plugins = {
   require 'custom.plugins.file-copy',
 }
 
 local code_assistant_dir = vim.env.NVIM_CODE_ASSISTANT_DIR
-if not code_assistant_dir and vim.fn.has('win32') == 1 then
-  code_assistant_dir = 'D:\\learn-lua\\plugin'
-elseif not code_assistant_dir and vim.fn.has('macunix') == 1 then
-  code_assistant_dir = vim.fn.expand '~/dev/code-complete-plugin'
-end
-if code_assistant_dir and vim.uv.fs_stat(code_assistant_dir) then
+if code_assistant_dir and code_assistant_dir ~= '' and vim.uv.fs_stat(code_assistant_dir) then
   plugins[#plugins + 1] = {
     dir = code_assistant_dir,
     name = 'code_assistant',

@@ -99,9 +99,10 @@ The usual external tools are checked by `:checkhealth kickstart.nvim`:
 
 Personal local plugins are deliberately optional. To enable the local
 `code_assistant` plugin on a machine that has it, set `NVIM_CODE_ASSISTANT_DIR`
-to that plugin's absolute directory before launching Neovim. Windows retains
-the existing `D:\\learn-lua\\plugin` location as a fallback. If the selected
-directory does not exist, Neovim starts normally without the plugin.
+to that plugin's directory before launching Neovim. When `code_assistant` is
+enabled, `codecompanion.nvim` is automatically disabled for that session. If
+`NVIM_CODE_ASSISTANT_DIR` is unset or does not exist, Neovim starts normally
+with `codecompanion.nvim` enabled and without `code_assistant`.
 
 ## Where to make changes
 

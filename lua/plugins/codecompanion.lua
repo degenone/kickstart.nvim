@@ -1,5 +1,9 @@
+local code_assistant_dir = vim.env.NVIM_CODE_ASSISTANT_DIR
+local code_assistant_enabled = code_assistant_dir ~= nil and code_assistant_dir ~= '' and vim.uv.fs_stat(code_assistant_dir) ~= nil
+
 return {
   'olimorris/codecompanion.nvim',
+  enabled = not code_assistant_enabled,
   cmd = {
     'CodeCompanion',
     'CodeCompanionChat',
