@@ -13,7 +13,17 @@ return {
   lazy = false,
   cmd = 'Neotree',
   keys = {
-    { '\\', ':Neotree toggle<CR>', desc = 'NeoTree toggle' },
+    {
+      '\\',
+      function()
+        if vim.bo.filetype == 'neo-tree' then
+          vim.cmd 'Neotree close'
+        else
+          vim.cmd 'Neotree focus'
+        end
+      end,
+      desc = 'NeoTree focus or close',
+    },
   },
   opts = {
     filesystem = {
