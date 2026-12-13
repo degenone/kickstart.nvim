@@ -1,5 +1,5 @@
 return {
-  'hrsh7th/nvim-cmp',
+  'saghen/blink.cmp',
   -- Initialize after the UI appears so completion is ready before first insert.
   event = 'VimEnter',
   dependencies = {
@@ -14,51 +14,41 @@ return {
         },
       },
     },
-    'saadparwaiz1/cmp_luasnip',
-
-    'hrsh7th/cmp-nvim-lsp',
-    'hrsh7th/cmp-path',
   },
   config = function()
-    local cmp = require 'cmp'
-    local luasnip = require 'luasnip'
-    luasnip.config.setup {}
+    require('luasnip').setup {}
 
-    cmp.setup {
-      snippet = {
-        expand = function(args)
-          luasnip.lsp_expand(args.body)
-        end,
+    require('blink.cmp').setup {
+      keymap = {
+        preset = 'default',
       },
-      completion = { completeopt = 'menu,menuone,noinsert' },
 
-      mapping = cmp.mapping.preset.insert {
-        ['<C-n>'] = cmp.mapping.select_next_item(),
-        ['<C-p>'] = cmp.mapping.select_prev_item(),
-        ['<C-b>'] = cmp.mapping.scroll_docs(-4),
-        ['<C-f>'] = cmp.mapping.scroll_docs(4),
-        ['<C-y>'] = cmp.mapping.confirm { select = true },
-        ['<C-Space>'] = cmp.mapping.complete {},
-        ['<C-l>'] = cmp.mapping(function()
-          if luasnip.expand_or_locally_jumpable() then
-            luasnip.expand_or_jump()
-          end
-        end, { 'i', 's' }),
-        ['<C-g>'] = cmp.mapping(function()
-          if luasnip.locally_jumpable(-1) then
-            luasnip.jump(-1)
-          end
-        end, { 'i', 's' }),
+      appearance = {
+        nerd_font_variant = 'mono',
       },
+
+      completion = {
+        documentation = { auto_show = false, auto_show_delay_ms = 500 },
+      },
+
       sources = {
-        {
-          name = 'lazydev',
-          group_index = 0,
+        default = { 'lsp', 'path', 'snippets' },
+        per_filetype = {
+          lua = { inherit_defaults = true, 'lazydev' },
         },
-        { name = 'nvim_lsp' },
-        { name = 'luasnip' },
-        { name = 'path' },
+        providers = {
+          lazydev = {
+            module = 'lazydev.integrations.blink',
+            score_offset = 100,
+          },
+        },
       },
+
+      snippets = { preset = 'luasnip' },
+
+      fuzzy = { implementation = 'lua' },
+
+      signature = { enabled = true },
     }
   end,
 }
