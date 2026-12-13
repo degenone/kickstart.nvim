@@ -6,7 +6,7 @@ return {
   version = '*',
   dependencies = {
     'nvim-lua/plenary.nvim',
-    'nvim-tree/nvim-web-devicons', -- not strictly required, but recommended
+    'nvim-mini/mini.nvim', -- provides mocked nvim-web-devicons via mini.icons
     'MunifTanjim/nui.nvim',
   },
   -- Load before startup directory buffers so Neo-tree can replace Netrw.

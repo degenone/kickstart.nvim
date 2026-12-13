@@ -36,15 +36,14 @@ M.specs = {
   github('folke/lazydev.nvim'),
   github('mfussenegger/nvim-lint'),
   github('neovim/nvim-lspconfig'),
-  github('williamboman/mason.nvim'),
-  github('williamboman/mason-lspconfig.nvim'),
+  github('mason-org/mason.nvim'),
+  github('mason-org/mason-lspconfig.nvim'),
   github('WhoIsSethDaniel/mason-tool-installer.nvim'),
   github('j-hui/fidget.nvim'),
   github('seblyng/roslyn.nvim'),
-  github('echasnovski/mini.nvim'),
+  github('nvim-mini/mini.nvim'),
   github('nvim-neo-tree/neo-tree.nvim'),
   github('nvim-lua/plenary.nvim'),
-  github('nvim-tree/nvim-web-devicons'),
   github('MunifTanjim/nui.nvim'),
   github('rest-nvim/rest.nvim'),
   github('MeanderingProgrammer/render-markdown.nvim'),
@@ -85,7 +84,7 @@ local function run(command, opts)
   return false
 end
 
-function M.build_fzf()
+function M.build_fzf(force)
   local path = plugin_path 'telescope-fzf-native.nvim'
   if not path then
     vim.notify('telescope-fzf-native.nvim is not installed.', vim.log.levels.WARN)
@@ -93,7 +92,7 @@ function M.build_fzf()
   end
 
   local library = vim.fs.joinpath(path, 'build', vim.fn.has('win32') == 1 and 'libfzf.dll' or 'libfzf.so')
-  if vim.uv.fs_stat(library) then return true end
+  if not force and vim.uv.fs_stat(library) then return true end
 
   if vim.fn.executable 'cmake' ~= 1 then
     vim.notify('CMake is required to build telescope-fzf-native.nvim. Install it, then run :PackBuild fzf.', vim.log.levels.WARN)
@@ -115,6 +114,36 @@ function M.build(name)
   if not name or name == '' or name == 'fzf' then return M.build_fzf() end
   vim.notify(('Unknown package build target: %s'):format(name), vim.log.levels.ERROR)
   return false
+end
+
+local function setup_pack_hooks()
+  vim.api.nvim_create_autocmd('PackChanged', {
+    group = vim.api.nvim_create_augroup('pack-build-hooks', { clear = true }),
+    callback = function(ev)
+      local name = ev.data.spec.name
+      local kind = ev.data.kind
+      if kind ~= 'install' and kind ~= 'update' then return end
+
+      if name == 'telescope-fzf-native.nvim' then
+        M.paths[name] = ev.data.path
+        M.build_fzf(true)
+        return
+      end
+
+      if name == 'LuaSnip' then
+        if vim.fn.has 'win32' ~= 1 and vim.fn.executable 'make' == 1 then
+          run({ 'make', 'install_jsregexp' }, { cwd = ev.data.path })
+        end
+        return
+      end
+
+      if name == 'nvim-treesitter' then
+        if not ev.data.active then vim.cmd.packadd 'nvim-treesitter' end
+        vim.cmd 'TSUpdate'
+        return
+      end
+    end,
+  })
 end
 
 local function setup_commands()
@@ -415,6 +444,7 @@ local function setup_spec(spec)
 end
 
 function M.setup()
+  setup_pack_hooks()
   M.install()
   setup_commands()
   M.build_fzf()

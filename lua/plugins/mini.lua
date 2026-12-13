@@ -1,7 +1,19 @@
 return {
-  'echasnovski/mini.nvim',
+  'nvim-mini/mini.nvim',
   config = function()
-    require('mini.ai').setup { n_lines = 500 }
+    if vim.g.have_nerd_font then
+      require('mini.icons').setup()
+      MiniIcons.mock_nvim_web_devicons()
+    end
+
+    require('mini.ai').setup {
+      -- Avoid conflicts with built-in incremental selection mappings on Neovim >= 0.12.
+      mappings = {
+        around_next = 'aa',
+        inside_next = 'ii',
+      },
+      n_lines = 500,
+    }
     require('mini.surround').setup()
 
     local statusline = require 'mini.statusline'

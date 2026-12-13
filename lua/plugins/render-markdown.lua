@@ -3,7 +3,7 @@ return {
   ft = { 'markdown', 'codecompanion', 'codecompanion_chat_input' },
   dependencies = {
     'nvim-treesitter/nvim-treesitter',
-    'nvim-tree/nvim-web-devicons',
+    'nvim-mini/mini.nvim',
   },
   config = function()
     require('render-markdown').setup {
